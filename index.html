@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN" data-hosting="static">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#060e23">
+  <title>语音识别 · 实时分析工作台</title>
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="language" viewBox="0 0 24 24"><path d="M3 5h12M9 2v3m4 0c-1 6-5 10-10 12m2-9c1 3 4 6 8 8m1 5 4-12 4 12m-7-4h6"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-8 11-8 11S4 16 4 11V5zM8 11l3 3 5-5"/></symbol>
+    <symbol id="text" viewBox="0 0 24 24"><path d="M5 4h14M12 4v16m-4 0h8M3 8V4m18 4V4"/></symbol>
+  </defs></svg>
+  <div class="dashboard">
+    <header class="header">
+      <div class="brand"><div class="brand-icon"><svg><use href="#wave"/></svg></div><div><h1>语音识别<span class="title-tag">智能感知中心</span></h1><p>VOICE INTELLIGENCE · REAL-TIME ANALYTICS</p></div></div>
+      <div class="header-right"><span class="system-state"><i></i><span id="connection-status">本地演示</span></span><div class="datetime"><strong id="time">--:--:--</strong><span id="date">---- / -- / --</span></div></div>
+    </header>
+
+    <section class="toolbar" aria-label="监控操作">
+      <div class="session"><span class="live-badge" id="live-badge"><i></i>DEMO</span><label class="input-label" for="source-select">音频源</label><select id="source-select" aria-label="选择音频来源"><option value="demo">模拟演示</option><option value="microphone">服务电脑麦克风</option><option value="pcm">网络 PCM</option></select><select id="device-select" aria-label="选择音频设备" hidden><option value="">系统默认设备</option></select><button id="devices-button" class="button icon-button" title="刷新音频设备" aria-label="刷新音频设备"><svg><use href="#reset"/></svg></button><span class="source-tag" id="source-info">16 kHz · MONO</span></div>
+      <div class="actions"><button id="connect-button" class="button">启动采集</button><button id="reset-button" class="button icon-button" title="重置会话" aria-label="重置会话"><svg><use href="#reset"/></svg></button><button id="export-button" class="button"><svg><use href="#download"/></svg>导出记录</button><button id="pause-button" class="button primary"><span id="pause-icon">Ⅱ</span><span id="pause-label">暂停识别</span></button></div>
+    </section>
+
+    <main class="main-grid">
+      <section class="panel chart-panel fingerprint">
+        <div class="panel-heading"><div class="panel-title"><span class="small-icon teal"><svg><use href="#wave"/></svg></span><h2>声学频谱图谱</h2></div><span class="panel-code">VOICEPRINT</span></div>
+        <div class="chart-summary"><div><strong>声学特征<span class="summary-light"> / 频谱分析</span></strong><p>多维声学特征 · 实时频率分布</p></div><span class="status-tag"><i></i>声学频谱</span></div>
+        <div class="chart-wrap"><canvas id="spectrum" role="img" aria-label="实时声纹频谱图，显示零至八千赫兹频率分布"></canvas></div>
+        <div class="chart-footer"><span><i class="legend-dot teal-dot"></i>频谱能量 <span class="legend-secondary">强</span><span class="spectrum-scale"></span><span class="legend-secondary">弱</span></span><span>0 – 8,000 <b>Hz</b></span></div>
+      </section>
+
+      <section class="panel chart-panel noise">
+        <div class="panel-heading"><div class="panel-title"><span class="small-icon amber"><svg><use href="#wave"/></svg></span><h2>噪声残差波形</h2></div><span class="panel-code">NOISE SIGNAL</span></div>
+        <div class="chart-summary"><div><strong id="noise-value">−42.6 <small>dBFS</small></strong><p>估计噪音残差 · 非声压级</p></div><span class="status-tag amber-tag">噪音分析</span></div>
+        <div class="chart-wrap"><canvas id="noise" role="img" aria-label="实时环境噪音波形图"></canvas></div>
+        <div class="chart-footer"><span><i class="legend-dot amber-dot"></i>估计噪音残差</span><span>最近 <b>4</b> 秒</span></div>
+      </section>
+
+      <section class="panel chart-panel clean">
+        <div class="panel-heading"><div class="panel-title"><span class="small-icon teal"><svg><use href="#wave"/></svg></span><h2>降噪后语音波形</h2></div><span class="panel-code">CLEAN AUDIO</span></div>
+        <div class="chart-summary"><div><strong id="snr-value">32.8 <small>dB</small></strong><p>信号 / 残差比 · 估计值</p></div><span class="status-tag"><svg><use href="#check"/></svg>频域抑噪 + 噪声门</span></div>
+        <div class="chart-wrap"><canvas id="clean" role="img" aria-label="实时降噪后有效语音波形图"></canvas></div>
+        <div class="chart-footer"><span><i class="legend-dot teal-dot"></i>有效语音信号</span><span>最近 <b>4</b> 秒</span></div>
+      </section>
+
+      <section class="panel transcript-panel">
+        <div class="panel-heading"><div class="panel-title"><span class="small-icon blue"><svg><use href="#text"/></svg></span><h2>语音识别转文字</h2><span class="subtle-tag" id="recognition-status">模拟转写</span></div><div class="transcript-tools"><span id="word-count">0 字</span><button class="text-button" id="copy-button">复制全文</button></div></div>
+        <div class="draft-heading">正在识别 <span>LIVE TRANSCRIPT</span></div><div id="transcript-draft" class="transcript-draft" aria-live="polite">启动采集，开始实时转写</div><div class="transcript-content" id="transcript-content" aria-label="语音转写记录" aria-live="polite"></div>
+        <div class="transcript-bottom"><span class="listening"><span class="mini-wave"><i></i><i></i><i></i><i></i><i></i></span><span id="listening-label">正在聆听，等待下一段语音…</span></span><span class="elapsed"><svg><use href="#clock"/></svg><span id="elapsed">00:00</span></span></div>
+      </section>
+
+      <section class="panel metrics-panel">
+        <div class="panel-heading"><div class="panel-title"><span class="small-icon teal"><svg><use href="#shield"/></svg></span><h2>识别指标</h2></div><span class="subtle-tag">实时更新</span></div>
+        <div class="metric-list">
+          <div class="metric-row"><span class="metric-icon language-icon"><svg><use href="#language"/></svg></span><div class="metric-body"><span class="metric-label">当前语种 <span>LANGUAGE</span></span><div class="metric-result"><strong class="language-value" id="language-value">中文<span>普通话</span></strong><span class="metric-pill" id="language-note">模拟数据</span></div></div></div>
+          <div class="metric-row"><span class="metric-icon latency-icon"><svg><use href="#clock"/></svg></span><div class="metric-body"><span class="metric-label">处理耗时 <span>LATENCY</span></span><div class="metric-result"><strong><span id="latency-value">128</span><small>ms</small></strong><span class="metric-note" id="latency-note">模拟处理耗时</span></div></div></div>
+          <div class="metric-row"><span class="metric-icon accuracy-icon"><svg><use href="#shield"/></svg></span><div class="metric-body"><span class="metric-label">识别准确率 <span>ACCURACY</span></span><div class="metric-result"><strong class="accuracy-value"><span id="accuracy-value">98.6</span><small>%</small></strong><span class="metric-note" id="accuracy-note">模拟数据</span></div><div class="progress-track"><span id="accuracy-bar"></span></div></div></div>
+        </div>
+        <div class="metrics-foot"><i></i><span id="engine-status">模拟引擎 · 等待硬件连接</span></div>
+      </section>
+    </main>
+
+    <div class="display-note" id="waveform-gain">两图统一显示增益 ×1 · 幅值轴为显示值</div><footer class="page-footer"><span><span class="footer-mark">◉</span> VOICE INSIGHT <span class="footer-separator">/</span> 语音智能分析平台</span><span><span class="simulation-dot"></span><span id="data-mode">模拟数据演示</span><span class="footer-separator">·</span>波形每 200 ms 更新<span class="footer-separator">·</span><span id="updated">等待更新</span></span></footer>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
